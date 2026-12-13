@@ -135,7 +135,6 @@ int env::setup(cli11_wrapper::args const &in_args,
 
   CLI11_WRAPPER_PARSE(parser);
 
-  // --help for whatever reason causes it to improperly continue ...
   out_args = std::move(parser.get_parsed_extras_c_like());
 
   initialized = true;
@@ -149,10 +148,13 @@ int main(int argc, char **argv) {
   cli11_wrapper::args all_args{argc, argv};
   cli11_wrapper::args doctest_args{};
 
-  auto const res{
-      build_cxx::system_tests::impl::env::inst().setup(all_args, doctest_args)};
+  auto &env{build_cxx::system_tests::impl::env::inst()};
 
-  if (res == EXIT_SUCCESS) {
+  auto const res{env.setup(all_args, doctest_args)};
+
+  // if `--help` is passed, it's consumed and unfortunately not propagated into
+  // `doctest` :-(
+  if ((res == EXIT_SUCCESS) && env.initialized) {
     return doctest::Context{doctest_args.argc(), doctest_args.argv()}.run();
   }
 

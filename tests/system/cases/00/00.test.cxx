@@ -208,6 +208,7 @@ TEST_CASE("compile 'Hello world!'") {
 
         exec_path_args::os_wrapper::exec_path_args gcc{
             std::string{BUILD_CXX_TEST_ENV.cc},
+            "-MD", // generate dep files
             std::forward<decltype(flags)>(flags)...,
             "-c", // input:
             (src_dir / src_file).string(),
