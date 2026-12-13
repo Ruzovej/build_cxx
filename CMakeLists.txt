@@ -60,7 +60,7 @@ include(FetchContent)
 FetchContent_Declare(
     cli11_wrapper
     GIT_REPOSITORY  https://github.com/Ruzovej/cli11_wrapper.git
-    GIT_TAG         v0.3.1
+    GIT_TAG         v0.3.2
     GIT_SHALLOW     TRUE
 )
 FetchContent_MakeAvailable(cli11_wrapper)
@@ -68,7 +68,7 @@ FetchContent_MakeAvailable(cli11_wrapper)
 FetchContent_Declare(
     exec_path_args
     GIT_REPOSITORY  https://github.com/Ruzovej/exec_path_args.git
-    GIT_TAG         v0.1.4
+    GIT_TAG         v0.1.7
     GIT_SHALLOW     TRUE
 )
 FetchContent_MakeAvailable(exec_path_args)
