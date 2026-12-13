@@ -35,6 +35,8 @@ struct env {
 
   test_env te;
 
+  bool initialized{false};
+
 private:
   env() noexcept;
   ~env() noexcept;
@@ -43,8 +45,6 @@ private:
   env &operator=(const env &) = delete;
   env(env &&) = delete;
   env &operator=(env &&) = delete;
-
-  bool initialized{false};
 };
 
 } // namespace build_cxx::system_tests::impl

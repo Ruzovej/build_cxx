@@ -23,7 +23,9 @@ namespace build_cxx::common {
 
 project::project(std::string_view const aName, std::string_view const aVersion,
                  std::string_view const aRoot_file) noexcept
-    : name{aName}, version{aVersion}, root_file{aRoot_file} {}
+    : name{aName}, version{aVersion}, root_file{aRoot_file} {
+  // force 2 lines
+}
 
 void project::add_target(abstract_target *const target) noexcept {
   if (first == nullptr) {
