@@ -181,6 +181,8 @@ This program has absolutely no warranty.
   }
 }
 
+// TODO well, ... this conceptually doesn't belong here - maybe put it to
+// `exec_path_args` itself, or so ...
 TEST_CASE("compile 'Hello world!'") {
   std::filesystem::path const src_dir{BUILD_CXX_TEST_ENV.build_cxx_repo_root +
                                       "/tests/system/cases/00/src_test"};
