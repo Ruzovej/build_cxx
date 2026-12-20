@@ -68,7 +68,7 @@ FetchContent_MakeAvailable(cli11_wrapper)
 FetchContent_Declare(
     exec_path_args
     GIT_REPOSITORY  https://github.com/Ruzovej/exec_path_args.git
-    GIT_TAG         v0.1.7
+    GIT_TAG         v0.1.9
     GIT_SHALLOW     TRUE
 )
 FetchContent_MakeAvailable(exec_path_args)
