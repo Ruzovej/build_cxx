@@ -87,12 +87,12 @@ private:
 #define BUILD_CXX_DEFINE_TARGET(aTarget_type_t, aTarget_var_name,              \
                                 aLocation_name, aInclude_in_all, aName,        \
                                 aDeps_name, aNum_deps)                         \
-  static aTarget_type_t aTarget_var_name {                                     \
+  static inline aTarget_type_t aTarget_var_name {                              \
     &aLocation_name, aInclude_in_all, aName, aDeps_name, aNum_deps             \
   }
 
 #define BUILD_CXX_DEFINE_REGISTRATOR(aRegistrator_name, aTarget_var_name)      \
-  static build_cxx::client::register_target aRegistrator_name {                \
+  static inline build_cxx::client::register_target aRegistrator_name {         \
     &aTarget_var_name                                                          \
   }
 
@@ -114,8 +114,6 @@ private:
                           aInclude_in_all, aName, aDeps_name, aNum_deps);      \
                                                                                \
   BUILD_CXX_DEFINE_REGISTRATOR(aRegistrator_name, aTarget_var_name)
-
-// 02.5
 
 #define BUILD_CXX_INDEXED_CUSTOM_TARGET_WITH_NAMES(                            \
     aIndex, aLocation_name, aDeps_name, aNum_deps, aTarget_type_t,             \

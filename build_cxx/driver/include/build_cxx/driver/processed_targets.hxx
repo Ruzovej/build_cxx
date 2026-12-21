@@ -45,6 +45,14 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
 
   void process_project(common::project const *const proj);
 
+  // TODO use later, or delete ...
+  // not owning "keys", "values" (obviously) yes; targets implied by
+  // user-defined ones (e.g. translation unit: `foo.cxx` -> `foo.o` may have
+  // intermediate target `foo.cxx.pp` for preprocessed source):
+  std::unordered_map<common::abstract_target const *,
+                     std::vector<std::unique_ptr<common::abstract_target>>>
+      intermediate_targets;
+
   // not owning any pointer(s):
   std::unordered_map<std::string_view, common::project const *>
       projects_by_name;
@@ -61,14 +69,6 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   // not owning any pointer(s):
   std::unordered_map<std::string_view, common::abstract_target *>
       targets_by_resolved_name;
-
-  // TODO use later, or delete ...
-  // not owning "keys", "values" (obviously) yes; targets implied by
-  // user-defined ones (e.g. translation unit: `foo.cxx` -> `foo.o` may have
-  // intermediate target `foo.cxx.pp` for preprocessed source):
-  std::unordered_map<common::abstract_target const *,
-                     std::vector<std::unique_ptr<common::abstract_target>>>
-      intermediate_targets;
 
   // resolve as many deps as possible; returned value indicates whether all
   // processed was resolved:
