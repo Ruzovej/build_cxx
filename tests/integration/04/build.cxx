@@ -76,7 +76,7 @@ BUILD_CXX_BULK_TARGET("d_bulk") {
 
   result.emplace_back(std::make_unique<phony2>(this->loc, this->include_in_all,
                                                "d2", no_deps, 0));
-  result.back()->parent_project = this->parent_project;
+  result.back()->parent_project = this->parent_project; // awkward ...
 
   struct phony3 : build_cxx::common::phony_target {
     using build_cxx::common::phony_target::phony_target;
@@ -95,7 +95,15 @@ BUILD_CXX_BULK_TARGET("d_bulk") {
 
   result.emplace_back(std::make_unique<phony3>(this->loc, this->include_in_all,
                                                "d3", deps3, 2));
-  result.back()->parent_project = this->parent_project;
+  result.back()->parent_project = this->parent_project; // awkward ...
+
+  // TODO
+  // - check that output of `$ build/build_cxx/driver/build_cxx_driver --input
+  // build/tests/integration/lib04.so -- DDD::d1` is correct
+  // - rework method `... get_bulk_target_tree()` to be more easy to use (e.g.
+  // not having to define and return
+  // `std::vector<std::unique_ptr<build_cxx::common::abstract_target>> result;`,
+  // not having to manually specify project of added targets, ...)
 
   return result;
 }
