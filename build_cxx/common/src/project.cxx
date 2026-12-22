@@ -28,11 +28,21 @@ project::project(std::string_view const aName, std::string_view const aVersion,
 }
 
 void project::add_target(abstract_target *const target) noexcept {
-  if (first == nullptr) {
-    first = last = target;
+  if (first_at == nullptr) {
+    first_at = last_at = target;
   } else {
-    last->next = target;
-    last = target;
+    last_at->next = target;
+    last_at = target;
+  }
+  target->parent_project = this;
+}
+
+void project::add_target(bulk_target *const target) noexcept {
+  if (first_bt == nullptr) {
+    first_bt = last_bt = target;
+  } else {
+    last_bt->next = target;
+    last_bt = target;
   }
   target->parent_project = this;
 }

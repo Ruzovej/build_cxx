@@ -107,7 +107,7 @@ void assignment::process() const {
       // TODO build implicit target `all`:
       std::cout << "Project '" << proj->name << "' version '" << proj->version
                 << "' has targets:\n";
-      for (auto given_abstract_target{proj->first};
+      for (auto given_abstract_target{proj->first_at};
            given_abstract_target != nullptr;
            given_abstract_target = given_abstract_target->next) {
         std::cout << " - Target '" << given_abstract_target->name << "' ("

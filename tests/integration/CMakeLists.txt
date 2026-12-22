@@ -61,3 +61,28 @@ target_link_libraries(
         PRIVATE
             build_cxx_client
 )
+
+add_library(
+    04
+        SHARED
+            "${CMAKE_CURRENT_LIST_DIR}/04/build.cxx"
+)
+target_include_directories(
+    04
+        PRIVATE
+            "${CMAKE_CURRENT_LIST_DIR}/04"
+)
+target_link_libraries(
+    04
+        PRIVATE
+            build_cxx_client
+)
+
+add_custom_target(
+    integration_all
+        DEPENDS
+            01
+            02
+            03
+            04
+)

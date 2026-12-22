@@ -31,5 +31,7 @@ $ build/build_cxx/driver/build_cxx_driver --input build/tests/integration/lib03.
 ... # should definitely have everything properly up-to date now
 # another one:
 $ build/build_cxx/driver/build_cxx_driver --input build/tests/integration/lib01.so build/tests/integration/lib02.so -- BBB::BBB AAA::a_phony_1
+# another one with `bulk_target`:
+$ build/build_cxx/driver/build_cxx_driver --input build/tests/integration/lib04.so -- DDD::d1
 ...
 ```

@@ -35,7 +35,9 @@
 
 namespace build_cxx::driver {
 
-// TODO should be BUILD_CXX_DLL_HIDE, but then unit tests won't compile ...
+// TODO
+// - should be BUILD_CXX_DLL_HIDE, but then unit tests won't compile ...
+// - this struct is getting quite big and multipurpose -> split it ...
 struct BUILD_CXX_DLL_EXPORT processed_targets {
   // "loader" should ensure that projects are unique, and if same project is
   // required/loaded twice, it has exactly same version
@@ -49,7 +51,7 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   // not owning "keys", "values" (obviously) yes; targets implied by
   // user-defined ones (e.g. translation unit: `foo.cxx` -> `foo.o` may have
   // intermediate target `foo.cxx.pp` for preprocessed source):
-  std::unordered_map<common::abstract_target const *,
+  std::unordered_map<common::bulk_target const *,
                      std::vector<std::unique_ptr<common::abstract_target>>>
       intermediate_targets;
 
@@ -87,7 +89,7 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   // [[nodiscard]] bool whole_build_tree_valid() const;
 
   // TODO
-  // - utilize `verbose` = logging to `stdout`, etc.:
+  // - utilize `verbose` (= logging to `stderr`, etc., ... ?!):
   void build_target(std::string_view const tgt, bool const verbose = false);
   void build_target(common::abstract_target const *const tgt,
                     bool const verbose = false);
@@ -98,6 +100,12 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   void build_all(bool const verbose = false);
 
 private:
+  void finalize_and_register_abstract_target(common::project const *const proj,
+                                             common::abstract_target *const at);
+  void finalize_and_register_abstract_target(
+      common::project const *const proj, common::bulk_target const *const bt,
+      std::unique_ptr<common::abstract_target> &&at);
+
   [[nodiscard]] common::abstract_target const *
   try_to_determine_target(std::string_view const dep_raw_name,
                           std::string_view const relative_to_project,
