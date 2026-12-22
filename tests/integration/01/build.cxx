@@ -52,7 +52,8 @@ BUILD_CXX_PHONY_TARGET("a_phony_1",
                        "a_phony_2", "a_phony_3", "bin/libAAA.a") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 BUILD_CXX_PHONY_TARGET("a_phony_2",
@@ -60,13 +61,15 @@ BUILD_CXX_PHONY_TARGET("a_phony_2",
                        "BBB::BBB") {
   std::cout << "I'm twice as happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 BUILD_CXX_HIDDEN_PHONY_TARGET("a_phony_3") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 // again, faking it a lot:
@@ -77,7 +80,8 @@ BUILD_CXX_FILE_TARGET("bin/libAAA.a",
                       "b/c/src/AAA_3.cxx") {
   std::cout << "I'm twice as happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / name);
 }

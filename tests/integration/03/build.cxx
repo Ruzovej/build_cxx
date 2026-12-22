@@ -53,13 +53,15 @@ BUILD_CXX_PHONY_TARGET("c1",
                        "c2", "c3") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 BUILD_CXX_HIDDEN_PHONY_TARGET("c2") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 BUILD_CXX_HIDDEN_PHONY_TARGET("c3",
@@ -67,7 +69,8 @@ BUILD_CXX_HIDDEN_PHONY_TARGET("c3",
                               "build/libCCC.a", "build/libCCC.so") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 // very fake ...:
@@ -77,7 +80,8 @@ BUILD_CXX_FILE_TARGET("build/libCCC.a",
                       "build/src/CCC.cxx.o") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / this->name);
 }
@@ -87,7 +91,8 @@ BUILD_CXX_FILE_TARGET("build/libCCC.so",
                       "build/src/CCC.cxx.o") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / this->name);
 }
@@ -97,7 +102,8 @@ BUILD_CXX_HIDDEN_FILE_TARGET("build/src/CCC.cxx.o",
                              "src/CCC.cxx") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / this->name);
 }

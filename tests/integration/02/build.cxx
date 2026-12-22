@@ -52,13 +52,15 @@ BUILD_CXX_PHONY_TARGET("b_01",
                        "b_02") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 BUILD_CXX_HIDDEN_PHONY_TARGET("b_02") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 // very fake ...:
@@ -68,7 +70,8 @@ BUILD_CXX_PHONY_TARGET("BBB",
                        "bin/libBBB.a", "bin/libBBB.so") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 }
 
 BUILD_CXX_FILE_TARGET("bin/libBBB.a",
@@ -76,7 +79,8 @@ BUILD_CXX_FILE_TARGET("bin/libBBB.a",
                       "build/src/BBB.cxx.o") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / name);
 }
@@ -86,7 +90,8 @@ BUILD_CXX_FILE_TARGET("bin/libBBB.so",
                       "build/src/BBB.cxx.o") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / name);
 }
@@ -96,7 +101,8 @@ BUILD_CXX_HIDDEN_FILE_TARGET("build/src/BBB.cxx.o",
                              "src/BBB.cxx") {
   std::cout << "I'm happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / name);
 }
