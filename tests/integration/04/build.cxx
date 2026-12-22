@@ -58,7 +58,7 @@ BUILD_CXX_PHONY_TARGET("d1",
 }
 
 BUILD_CXX_BULK_TARGET("d_bulk") {
-  std::vector<std::unique_ptr<build_cxx::common::abstract_target>> result;
+  std::vector<std::unique_ptr<build_cxx::common::abstract_target>> result; // awkward ...
 
   struct phony2 : build_cxx::common::phony_target {
     using build_cxx::common::phony_target::phony_target;
@@ -105,7 +105,7 @@ BUILD_CXX_BULK_TARGET("d_bulk") {
   // `std::vector<std::unique_ptr<build_cxx::common::abstract_target>> result;`,
   // not having to manually specify project of added targets, ...)
 
-  return result;
+  return result; // awkward ...
 }
 
 // very fake ...:
