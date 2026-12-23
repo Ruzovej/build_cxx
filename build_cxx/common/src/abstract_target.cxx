@@ -19,6 +19,10 @@
 
 #include "build_cxx/common/abstract_target.hxx"
 
+#include <cassert>
+
+#include <unordered_set>
+
 namespace build_cxx::common {
 
 abstract_target::abstract_target(location const *const aLoc,
@@ -43,6 +47,42 @@ target_status abstract_target::get_worst_dep_status(
   }
 
   return worst_status;
+}
+
+void abstract_target::run_recipe(
+    std::vector<abstract_target const *> const &resolved_deps) {
+  process_pub_traits_of_deps(resolved_deps);
+  recipe(resolved_deps);
+}
+
+void abstract_target::process_pub_traits_of_deps(
+    std::vector<abstract_target const *> const &resolved_deps) {
+  for (auto const *dep : resolved_deps) {
+    for (auto const &trait : dep->public_traits) {
+      public_traits.push_back(trait);
+    }
+  }
+
+  // check below is kind of nonsense ... e.g. linking an `*.so` from >= 2 `*.o`
+  // files may inherit some "-I/some/include/path" from all of them, and be
+  // valid!
+  // TODO think this through again ... maybe just simply deduplicate them?!
+  //#if !defined(NDEBUG)
+  //  std::unordered_set<std::string_view> seen_traits;
+  //
+  //  for (auto const &trait : public_traits) {
+  //    seen_traits.insert(trait.name);
+  //  }
+  //
+  //  assert(seen_traits.size() == public_traits.size());
+  //
+  //  for (auto const &trait : private_traits) {
+  //    seen_traits.insert(trait.name);
+  //  }
+  //
+  //  assert(seen_traits.size() == (public_traits.size() +
+  //  private_traits.size()));
+  //#endif
 }
 
 } // namespace build_cxx::common

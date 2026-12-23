@@ -26,6 +26,7 @@
 #include "build_cxx/common/location.hxx"
 #include "build_cxx/common/macros.h"
 #include "build_cxx/common/target_status.hxx"
+#include "build_cxx/common/target_trait.hxx"
 
 namespace build_cxx::common {
 
@@ -70,6 +71,8 @@ struct BUILD_CXX_DLL_EXPORT abstract_target {
   virtual void
   recipe(std::vector<abstract_target const *> const &resolved_deps) const = 0;
 
+  void run_recipe(std::vector<abstract_target const *> const &resolved_deps);
+
   // TODO getters, (setters?!), etc.:
   abstract_target *next{nullptr}; // non owned
 
@@ -84,6 +87,10 @@ struct BUILD_CXX_DLL_EXPORT abstract_target {
   std::string_view name;
   std::string_view const *raw_deps; // non owned
   std::size_t num_deps;
+  // traits associated with this target - public are recursively passed down to
+  // its consumers, private not. They should be "consumed" during `recipe(...)`
+  // execution.
+  std::vector<target_trait> public_traits, private_traits;
 
   std::string_view resolved_kind;
   std::string resolved_name;
@@ -96,6 +103,9 @@ private:
   abstract_target &operator=(abstract_target const &) = delete;
   abstract_target(abstract_target &&) = delete;
   abstract_target &operator=(abstract_target &&) = delete;
+
+  void process_pub_traits_of_deps(
+      std::vector<abstract_target const *> const &resolved_deps);
 };
 
 } // namespace build_cxx::common

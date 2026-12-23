@@ -23,14 +23,26 @@ namespace build_cxx::common {
 
 project::project(std::string_view const aName, std::string_view const aVersion,
                  std::string_view const aRoot_file) noexcept
-    : name{aName}, version{aVersion}, root_file{aRoot_file} {}
+    : name{aName}, version{aVersion}, root_file{aRoot_file} {
+  // force 2 lines
+}
 
 void project::add_target(abstract_target *const target) noexcept {
-  if (first == nullptr) {
-    first = last = target;
+  if (first_at == nullptr) {
+    first_at = last_at = target;
   } else {
-    last->next = target;
-    last = target;
+    last_at->next = target;
+    last_at = target;
+  }
+  target->parent_project = this;
+}
+
+void project::add_target(bulk_target *const target) noexcept {
+  if (first_bt == nullptr) {
+    first_bt = last_bt = target;
+  } else {
+    last_bt->next = target;
+    last_bt = target;
   }
   target->parent_project = this;
 }

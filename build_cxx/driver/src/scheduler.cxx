@@ -58,7 +58,7 @@ scheduler::scheduler(
           res.tgt = task.tgt;
           res.newest_dep_status = task.newest_dep_status;
 
-          task.tgt->recipe(*task.deps);
+          task.tgt->run_recipe(*task.deps);
 
           res.success = true;
         } catch (std::exception const &e) {

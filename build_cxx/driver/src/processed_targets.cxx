@@ -19,6 +19,8 @@
 
 #include "build_cxx/driver/processed_targets.hxx"
 
+#include <cassert>
+
 #include <stdexcept>
 #include <utility>
 
@@ -35,22 +37,20 @@ processed_targets::processed_targets(scheduler &aSched) noexcept
 }
 
 void processed_targets::process_project(common::project const *const proj) {
-  // TODO checks that it's not already processed, etc.
+  // TODO more robust check that it's not already processed, etc.
+  assert(projects_by_name.find(proj->name) == projects_by_name.cend());
 
   projects_by_name.emplace(proj->name, proj);
 
-  for (auto at{proj->first}; at != nullptr; at = at->next) {
-    at->resolve_own_traits();
+  for (auto *at{proj->first_at}; at != nullptr; at = at->next) {
+    finalize_and_register_abstract_target(proj, at);
+  }
 
-    targets_by_project[proj].emplace_back(at);
-
-    project_of_target.emplace(at, proj);
-
-    targets_by_resolved_name.emplace(at->resolved_name, at);
-
-    target_resolved_deps.emplace(at, resolved_deps{});
-
-    ++unresolved;
+  for (auto *bt{proj->first_bt}; bt != nullptr; bt = bt->next) {
+    bt->build_bulk_target_tree();
+    for (auto const &at : bt->get_bulk_target_tree_list()) {
+      finalize_and_register_abstract_target(proj, bt, at.get());
+    }
   }
 }
 
@@ -130,6 +130,29 @@ void processed_targets::build_all([[maybe_unused]] bool const verbose) {
   }
 
   build_targets_impl(std::move(all_tgts));
+}
+
+void processed_targets::finalize_and_register_abstract_target(
+    common::project const *const proj, common::abstract_target *const at) {
+  at->resolve_own_traits();
+
+  targets_by_project[proj].emplace_back(at);
+
+  project_of_target.emplace(at, proj);
+
+  targets_by_resolved_name.emplace(at->resolved_name, at);
+
+  target_resolved_deps.emplace(at, resolved_deps{});
+
+  ++unresolved;
+}
+
+void processed_targets::finalize_and_register_abstract_target(
+    common::project const *const proj, common::bulk_target const *const bt,
+    common::abstract_target *const at) {
+  intermediate_targets[bt].emplace_back(at);
+
+  finalize_and_register_abstract_target(proj, at);
 }
 
 common::abstract_target const *processed_targets::try_to_determine_target(
@@ -361,6 +384,9 @@ bool processed_targets::resolve_deps_for_impl(
 
     // properly link them together:
     res_deps.deps.emplace_back(depends_on_tgt);
+  }
+
+  for (auto *const depends_on_tgt : res_deps.deps) {
     target_resolved_deps.at(depends_on_tgt).dep_of.emplace(at);
   }
 

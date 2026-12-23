@@ -31,6 +31,7 @@ namespace build_cxx::client {
 
 struct BUILD_CXX_DLL_HIDE register_target {
   explicit register_target(common::abstract_target *const at);
+  explicit register_target(common::bulk_target *const bt);
 
 private:
   register_target(register_target const &) = delete;
@@ -55,6 +56,11 @@ private:
   build_cxx::client::register_target::register_target(                         \
       build_cxx::common::abstract_target *const at) {                          \
     this_project().add_target(at);                                             \
+  }                                                                            \
+                                                                               \
+  build_cxx::client::register_target::register_target(                         \
+      build_cxx::common::bulk_target *const bt) {                              \
+    this_project().add_target(bt);                                             \
   }                                                                            \
                                                                                \
   BUILD_CXX_DLL_EXPORT_C_SYMBOL build_cxx::common::project *                   \
@@ -87,19 +93,29 @@ private:
 #define BUILD_CXX_DEFINE_TARGET(aTarget_type_t, aTarget_var_name,              \
                                 aLocation_name, aInclude_in_all, aName,        \
                                 aDeps_name, aNum_deps)                         \
-  static aTarget_type_t aTarget_var_name {                                     \
+  static inline aTarget_type_t aTarget_var_name {                              \
     &aLocation_name, aInclude_in_all, aName, aDeps_name, aNum_deps             \
   }
 
 #define BUILD_CXX_DEFINE_REGISTRATOR(aRegistrator_name, aTarget_var_name)      \
-  static build_cxx::client::register_target aRegistrator_name {                \
+  static inline build_cxx::client::register_target aRegistrator_name {         \
     &aTarget_var_name                                                          \
   }
 
-#define BUILD_CXX_DEFINE_TARGET_RECIPE(aDerived_name)                          \
+#define BUILD_CXX_DEFINE_ABSTRACT_TARGET_RECIPE(aDerived_name)                 \
   void aDerived_name::recipe(                                                  \
       std::vector<build_cxx::common::abstract_target const *> const            \
           &resolved_deps) const
+
+#define BUILD_CXX_DECLARE_BULK_TARGET_CHILD(aDerived_name, aBase_name)         \
+  struct BUILD_CXX_DLL_HIDE aDerived_name : build_cxx::common::aBase_name {    \
+    using aBase_name::aBase_name;                                              \
+                                                                               \
+    void build_bulk_target_tree() override;                                    \
+  }
+
+#define BUILD_CXX_DEFINE_BULK_TARGET_BUILD_BULK_TARGET_TREE(aDerived_name)     \
+  void aDerived_name::build_bulk_target_tree()
 
 // 02
 
@@ -115,9 +131,7 @@ private:
                                                                                \
   BUILD_CXX_DEFINE_REGISTRATOR(aRegistrator_name, aTarget_var_name)
 
-// 02.5
-
-#define BUILD_CXX_INDEXED_CUSTOM_TARGET_WITH_NAMES(                            \
+#define BUILD_CXX_INDEXED_CUSTOM_ABSTRACT_TARGET_WITH_NAMES(                   \
     aIndex, aLocation_name, aDeps_name, aNum_deps, aTarget_type_t,             \
     aInclude_in_all, aDerived_name, aTarget_var_name, aName,                   \
     aRegistrator_name, ...)                                                    \
@@ -128,21 +142,22 @@ private:
       aInclude_in_all, aTarget_var_name, aName, aRegistrator_name,             \
       __VA_ARGS__);                                                            \
                                                                                \
-  BUILD_CXX_DEFINE_TARGET_RECIPE(aDerived_name)
+  BUILD_CXX_DEFINE_ABSTRACT_TARGET_RECIPE(aDerived_name)
+
+#define BUILD_CXX_INDEXED_CUSTOM_BULK_TARGET_WITH_NAMES(                       \
+    aIndex, aLocation_name, aDeps_name, aNum_deps, aTarget_type_t,             \
+    aInclude_in_all, aDerived_name, aTarget_var_name, aName,                   \
+    aRegistrator_name, ...)                                                    \
+  BUILD_CXX_DECLARE_BULK_TARGET_CHILD(aDerived_name, aTarget_type_t);          \
+                                                                               \
+  BUILD_CXX_INDEXED_FINAL_TARGET_WITH_NAMES(                                   \
+      aIndex, aLocation_name, aDeps_name, aNum_deps, aDerived_name,            \
+      aInclude_in_all, aTarget_var_name, aName, aRegistrator_name,             \
+      __VA_ARGS__);                                                            \
+                                                                               \
+  BUILD_CXX_DEFINE_BULK_TARGET_BUILD_BULK_TARGET_TREE(aDerived_name)
 
 // 03
-
-#define BUILD_CXX_INDEXED_CUSTOM_TARGET(index, include_in_all, given_target_t, \
-                                        name, ...)                             \
-  BUILD_CXX_INDEXED_CUSTOM_TARGET_WITH_NAMES(                                  \
-      index, BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_LOCATION_, index),         \
-      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_DEPS_, index),                    \
-      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_NUM_DEPS_, index),                \
-      given_target_t, include_in_all,                                          \
-      BUILD_CXX_IMPL_IMPLICIT_NAME(given_target_t, index),                     \
-      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_CUSTOM_TARGET_, index), name,     \
-      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_REGISTER_CUSTOM_TARGET_, index),  \
-      __VA_ARGS__)
 
 #define BUILD_CXX_INDEXED_FINAL_TARGET(index, include_in_all, given_target_t,  \
                                        name, ...)                              \
@@ -155,27 +170,57 @@ private:
       BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_REGISTER_FINAL_TARGET_, index),   \
       __VA_ARGS__)
 
+#define BUILD_CXX_INDEXED_CUSTOM_ABSTRACT_TARGET(index, include_in_all,        \
+                                                 given_target_t, name, ...)    \
+  BUILD_CXX_INDEXED_CUSTOM_ABSTRACT_TARGET_WITH_NAMES(                         \
+      index, BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_LOCATION_, index),         \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_DEPS_, index),                    \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_NUM_DEPS_, index),                \
+      given_target_t, include_in_all,                                          \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(given_target_t, index),                     \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_CUSTOM_TARGET_, index), name,     \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_REGISTER_CUSTOM_TARGET_, index),  \
+      __VA_ARGS__)
+
+#define BUILD_CXX_INDEXED_CUSTOM_BULK_TARGET(index, include_in_all,            \
+                                             given_target_t, name, ...)        \
+  BUILD_CXX_INDEXED_CUSTOM_BULK_TARGET_WITH_NAMES(                             \
+      index, BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_LOCATION_, index),         \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_DEPS_, index),                    \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_NUM_DEPS_, index),                \
+      given_target_t, include_in_all,                                          \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(given_target_t, index),                     \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_CUSTOM_TARGET_, index), name,     \
+      BUILD_CXX_IMPL_IMPLICIT_NAME(BUILD_CXX_REGISTER_CUSTOM_TARGET_, index),  \
+      __VA_ARGS__)
+
 // 04
 
 // https://gcc.gnu.org/onlinedocs/cpp/Common-Predefined-Macros.html
 // I hope others support `__COUNTER__` too
-#define BUILD_CXX_CUSTOM_TARGET(given_target_t, include_in_all, name, ...)     \
-  BUILD_CXX_INDEXED_CUSTOM_TARGET(__COUNTER__, include_in_all, given_target_t, \
-                                  name, __VA_ARGS__)
-
 #define BUILD_CXX_FINAL_TARGET(given_target_t, include_in_all, name, ...)      \
   BUILD_CXX_INDEXED_FINAL_TARGET(__COUNTER__, include_in_all, given_target_t,  \
                                  name, __VA_ARGS__)
+
+#define BUILD_CXX_CUSTOM_ABSTRACT_TARGET(given_target_t, include_in_all, name, \
+                                         ...)                                  \
+  BUILD_CXX_INDEXED_CUSTOM_ABSTRACT_TARGET(__COUNTER__, include_in_all,        \
+                                           given_target_t, name, __VA_ARGS__)
+
+#define BUILD_CXX_CUSTOM_BULK_TARGET(given_target_t, include_in_all, name,     \
+                                     ...)                                      \
+  BUILD_CXX_INDEXED_CUSTOM_BULK_TARGET(__COUNTER__, include_in_all,            \
+                                       given_target_t, name, __VA_ARGS__)
 
 // 05, macros for users
 
 // 05.1
 
 #define BUILD_CXX_FILE_TARGET(name, ...)                                       \
-  BUILD_CXX_CUSTOM_TARGET(file_target, true, name, __VA_ARGS__)
+  BUILD_CXX_CUSTOM_ABSTRACT_TARGET(file_target, true, name, __VA_ARGS__)
 
 #define BUILD_CXX_HIDDEN_FILE_TARGET(name, ...)                                \
-  BUILD_CXX_CUSTOM_TARGET(file_target, false, name, __VA_ARGS__)
+  BUILD_CXX_CUSTOM_ABSTRACT_TARGET(file_target, false, name, __VA_ARGS__)
 
 // 05.2
 
@@ -188,10 +233,10 @@ private:
 // 05.3
 
 #define BUILD_CXX_PHONY_TARGET(name, ...)                                      \
-  BUILD_CXX_CUSTOM_TARGET(phony_target, true, name, __VA_ARGS__)
+  BUILD_CXX_CUSTOM_ABSTRACT_TARGET(phony_target, true, name, __VA_ARGS__)
 
 #define BUILD_CXX_HIDDEN_PHONY_TARGET(name, ...)                               \
-  BUILD_CXX_CUSTOM_TARGET(phony_target, false, name, __VA_ARGS__)
+  BUILD_CXX_CUSTOM_ABSTRACT_TARGET(phony_target, false, name, __VA_ARGS__)
 
 // 05.4
 
@@ -200,3 +245,11 @@ private:
 
 #define BUILD_CXX_HIDDEN_TARGET_ALIAS(name, ...)                               \
   BUILD_CXX_FINAL_TARGET(target_alias, false, name, __VA_ARGS__)
+
+// 05.5
+
+#define BUILD_CXX_BULK_TARGET(name, ...)                                       \
+  BUILD_CXX_CUSTOM_BULK_TARGET(bulk_target, true, name, __VA_ARGS__)
+
+#define BUILD_CXX_HIDDEN_BULK_TARGET(name, ...)                                \
+  BUILD_CXX_CUSTOM_BULK_TARGET(bulk_target, false, name, __VA_ARGS__)

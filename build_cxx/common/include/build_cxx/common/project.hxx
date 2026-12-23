@@ -22,6 +22,7 @@
 #include <string_view>
 
 #include "build_cxx/common/abstract_target.hxx"
+#include "build_cxx/common/bulk_target.hxx"
 #include "build_cxx/common/macros.h"
 
 namespace build_cxx::common {
@@ -34,14 +35,17 @@ struct BUILD_CXX_DLL_EXPORT project {
   ~project() = default;
 
   void add_target(abstract_target *const target) noexcept;
+  void add_target(bulk_target *const target) noexcept;
 
   // TODO private & getters, (setters?!), etc.:
   std::string_view name;
   std::string_view version;
   std::string_view root_file;
   // non owned:
-  abstract_target *first{nullptr};
-  abstract_target *last{nullptr};
+  abstract_target *first_at{nullptr};
+  abstract_target *last_at{nullptr};
+  bulk_target *first_bt{nullptr};
+  bulk_target *last_bt{nullptr};
 
 private:
   project(project const &) = delete;

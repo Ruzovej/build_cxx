@@ -21,7 +21,7 @@
 
 #include <string>
 
-#define TEST_ENV() ::build_cxx::system_tests::test_env::inst()
+#define BUILD_CXX_TEST_ENV ::build_cxx::system_tests::test_env::inst()
 
 namespace build_cxx::system_tests {
 
@@ -31,6 +31,7 @@ namespace impl {
 struct env;
 
 } // namespace impl
+
 struct test_env {
   friend struct impl::env;
 

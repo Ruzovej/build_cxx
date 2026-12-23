@@ -64,10 +64,10 @@ int main(int argc, char *argv[]) {
     return EXIT_SUCCESS;
   } catch (std::exception const &e) {
     std::cerr << "build_cxx_driver failed - error (exception): " << e.what()
-              << "\n";
+              << '\n';
   } catch (char const *const msg) {
     std::cerr << "build_cxx_driver failed - error (char const *): " << msg
-              << "\n";
+              << '\n';
   } catch (...) {
     std::cerr << "build_cxx_driver failed - unknown error\n";
   }

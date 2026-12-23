@@ -35,7 +35,9 @@
 
 namespace build_cxx::driver {
 
-// TODO should be BUILD_CXX_DLL_HIDE, but then unit tests won't compile ...
+// TODO
+// - should be BUILD_CXX_DLL_HIDE, but then unit tests won't compile ...
+// - this struct is getting quite big and multipurpose -> split it ...
 struct BUILD_CXX_DLL_EXPORT processed_targets {
   // "loader" should ensure that projects are unique, and if same project is
   // required/loaded twice, it has exactly same version
@@ -44,6 +46,11 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   // TODO hide as many as possible behind getters, setters, etc.:
 
   void process_project(common::project const *const proj);
+
+  // not owning any pointer(s):
+  std::unordered_map<common::bulk_target const *,
+                     std::vector<common::abstract_target *>>
+      intermediate_targets;
 
   // not owning any pointer(s):
   std::unordered_map<std::string_view, common::project const *>
@@ -62,14 +69,6 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   std::unordered_map<std::string_view, common::abstract_target *>
       targets_by_resolved_name;
 
-  // TODO use later, or delete ...
-  // not owning "keys", "values" (obviously) yes; targets implied by
-  // user-defined ones (e.g. translation unit: `foo.cxx` -> `foo.o` may have
-  // intermediate target `foo.cxx.pp` for preprocessed source):
-  std::unordered_map<common::abstract_target const *,
-                     std::vector<std::unique_ptr<common::abstract_target>>>
-      intermediate_targets;
-
   // resolve as many deps as possible; returned value indicates whether all
   // processed was resolved:
   [[nodiscard]] bool resolve_deps_for_all();
@@ -87,7 +86,7 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   // [[nodiscard]] bool whole_build_tree_valid() const;
 
   // TODO
-  // - utilize `verbose` = logging to `stdout`, etc.:
+  // - utilize `verbose` (= logging to `stderr`, etc., ... ?!):
   void build_target(std::string_view const tgt, bool const verbose = false);
   void build_target(common::abstract_target const *const tgt,
                     bool const verbose = false);
@@ -98,6 +97,13 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
   void build_all(bool const verbose = false);
 
 private:
+  void finalize_and_register_abstract_target(common::project const *const proj,
+                                             common::abstract_target *const at);
+  void
+  finalize_and_register_abstract_target(common::project const *const proj,
+                                        common::bulk_target const *const bt,
+                                        common::abstract_target *const at);
+
   [[nodiscard]] common::abstract_target const *
   try_to_determine_target(std::string_view const dep_raw_name,
                           std::string_view const relative_to_project,

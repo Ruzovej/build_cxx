@@ -25,7 +25,8 @@
 BUILD_CXX_FILE_TARGET("src/AAA_1.cxx") {
   std::cout << "I'm twice as happy :-) "
             << build_cxx::client::abstract_target_build_info(this,
-                                                             resolved_deps);
+                                                             resolved_deps)
+            << '\n';
 
   touch_file(current_dir / name);
 }
