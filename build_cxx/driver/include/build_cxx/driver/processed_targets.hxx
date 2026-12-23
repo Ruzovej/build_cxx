@@ -47,12 +47,9 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
 
   void process_project(common::project const *const proj);
 
-  // TODO use later, or delete ...
-  // not owning "keys", "values" (obviously) yes; targets implied by
-  // user-defined ones (e.g. translation unit: `foo.cxx` -> `foo.o` may have
-  // intermediate target `foo.cxx.pp` for preprocessed source):
+  // not owning any pointer(s):
   std::unordered_map<common::bulk_target const *,
-                     std::vector<std::unique_ptr<common::abstract_target>>>
+                     std::vector<common::abstract_target *>>
       intermediate_targets;
 
   // not owning any pointer(s):
@@ -102,9 +99,10 @@ struct BUILD_CXX_DLL_EXPORT processed_targets {
 private:
   void finalize_and_register_abstract_target(common::project const *const proj,
                                              common::abstract_target *const at);
-  void finalize_and_register_abstract_target(
-      common::project const *const proj, common::bulk_target const *const bt,
-      std::unique_ptr<common::abstract_target> &&at);
+  void
+  finalize_and_register_abstract_target(common::project const *const proj,
+                                        common::bulk_target const *const bt,
+                                        common::abstract_target *const at);
 
   [[nodiscard]] common::abstract_target const *
   try_to_determine_target(std::string_view const dep_raw_name,

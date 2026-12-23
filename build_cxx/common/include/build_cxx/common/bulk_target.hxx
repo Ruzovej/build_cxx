@@ -24,9 +24,9 @@
 #include <string_view>
 #include <vector>
 
+#include "build_cxx/common/abstract_target.hxx"
 #include "build_cxx/common/location.hxx"
 #include "build_cxx/common/macros.h"
-#include "build_cxx/common/abstract_target.hxx"
 #include "build_cxx/common/target_trait.hxx"
 
 namespace build_cxx::common {
@@ -34,20 +34,23 @@ namespace build_cxx::common {
 struct project;
 
 struct BUILD_CXX_DLL_EXPORT bulk_target {
-  explicit bulk_target(location const *const aLoc,
-                           bool const aInclude_in_all,
-                           std::string_view const aName,
-                           std::string_view const *const aRaw_deps,
-                           std::size_t const aNum_deps) noexcept;
+  explicit bulk_target(location const *const aLoc, bool const aInclude_in_all,
+                       std::string_view const aName,
+                       std::string_view const *const aRaw_deps,
+                       std::size_t const aNum_deps) noexcept;
 
   virtual ~bulk_target() = default;
+
+  virtual void build_bulk_target_tree() = 0;
+
+  void add_implied_target(std::unique_ptr<abstract_target> &&target);
 
   // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-
   // "private":
   // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-  [[nodiscard]] virtual std::vector<std::unique_ptr<abstract_target>>
-  get_bulk_target_tree() const = 0;
+  [[nodiscard]] std::vector<std::unique_ptr<abstract_target>> const &
+  get_bulk_target_tree_list() const noexcept;
 
   // TODO getters, (setters?!), etc.:
   bulk_target *next{nullptr}; // non owned
@@ -69,6 +72,9 @@ struct BUILD_CXX_DLL_EXPORT bulk_target {
   // its consumers, private not. They should be "consumed" during `recipe(...)`
   // execution.
   std::vector<target_trait> public_traits, private_traits;
+
+private:
+  std::vector<std::unique_ptr<abstract_target>> implied_targets;
 
 private:
   bulk_target(bulk_target const &) = delete;

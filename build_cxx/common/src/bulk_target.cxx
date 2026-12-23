@@ -21,14 +21,24 @@
 
 namespace build_cxx::common {
 
-bulk_target::bulk_target(location const *const aLoc,
-                                 bool const aInclude_in_all,
-                                 std::string_view const aName,
-                                 std::string_view const *const aRaw_deps,
-                                 std::size_t const aNum_deps) noexcept
+bulk_target::bulk_target(location const *const aLoc, bool const aInclude_in_all,
+                         std::string_view const aName,
+                         std::string_view const *const aRaw_deps,
+                         std::size_t const aNum_deps) noexcept
     : loc{aLoc}, include_in_all{aInclude_in_all}, name{aName},
       raw_deps{aRaw_deps}, num_deps{aNum_deps} {
   // force 2 lines
+}
+
+void bulk_target::add_implied_target(
+    std::unique_ptr<abstract_target> &&target) {
+  target->parent_project = parent_project;
+  implied_targets.emplace_back(std::move(target));
+}
+
+std::vector<std::unique_ptr<abstract_target>> const &
+bulk_target::get_bulk_target_tree_list() const noexcept {
+  return implied_targets;
 }
 
 } // namespace build_cxx::common

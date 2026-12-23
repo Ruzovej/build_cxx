@@ -46,9 +46,10 @@ void processed_targets::process_project(common::project const *const proj) {
     finalize_and_register_abstract_target(proj, at);
   }
 
-  for (auto const *bt{proj->first_bt}; bt != nullptr; bt = bt->next) {
-    for (auto &&at_uptr : bt->get_bulk_target_tree()) {
-      finalize_and_register_abstract_target(proj, bt, std::move(at_uptr));
+  for (auto *bt{proj->first_bt}; bt != nullptr; bt = bt->next) {
+    bt->build_bulk_target_tree();
+    for (auto const &at : bt->get_bulk_target_tree_list()) {
+      finalize_and_register_abstract_target(proj, bt, at.get());
     }
   }
 }
@@ -148,12 +149,10 @@ void processed_targets::finalize_and_register_abstract_target(
 
 void processed_targets::finalize_and_register_abstract_target(
     common::project const *const proj, common::bulk_target const *const bt,
-    std::unique_ptr<common::abstract_target> &&at) {
-  auto &list{intermediate_targets[bt]};
+    common::abstract_target *const at) {
+  intermediate_targets[bt].emplace_back(at);
 
-  list.emplace_back(std::move(at));
-
-  finalize_and_register_abstract_target(proj, list.back().get());
+  finalize_and_register_abstract_target(proj, at);
 }
 
 common::abstract_target const *processed_targets::try_to_determine_target(

@@ -111,13 +111,11 @@ private:
   struct BUILD_CXX_DLL_HIDE aDerived_name : build_cxx::common::aBase_name {    \
     using aBase_name::aBase_name;                                              \
                                                                                \
-    std::vector<std::unique_ptr<build_cxx::common::abstract_target>>           \
-    get_bulk_target_tree() const override;                                     \
+    void build_bulk_target_tree() override;                                    \
   }
 
-#define BUILD_CXX_DEFINE_BULK_TARGET_GET_BULK_TARGET_TREE(aDerived_name)       \
-  std::vector<std::unique_ptr<build_cxx::common::abstract_target>>             \
-  aDerived_name::get_bulk_target_tree() const
+#define BUILD_CXX_DEFINE_BULK_TARGET_BUILD_BULK_TARGET_TREE(aDerived_name)     \
+  void aDerived_name::build_bulk_target_tree()
 
 // 02
 
@@ -157,7 +155,7 @@ private:
       aInclude_in_all, aTarget_var_name, aName, aRegistrator_name,             \
       __VA_ARGS__);                                                            \
                                                                                \
-  BUILD_CXX_DEFINE_BULK_TARGET_GET_BULK_TARGET_TREE(aDerived_name)
+  BUILD_CXX_DEFINE_BULK_TARGET_BUILD_BULK_TARGET_TREE(aDerived_name)
 
 // 03
 
